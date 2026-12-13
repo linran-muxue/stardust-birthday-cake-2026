@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="一座会散成星海的 3D 粒子生日蛋糕，支持照片、留言、倒计时和四套主题。"
+    />
+    <title>给玫的星海生日蛋糕</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23120810'/%3E%3Cpath d='M32 7l4.5 17.5L54 29l-17.5 4.5L32 51l-4.5-17.5L10 29l17.5-4.5z' fill='%23ffd36b'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body data-theme="rose">
+    <section class="film-intro" id="filmIntro" aria-label="片头照片影像">
+      <div class="film-backdrop" aria-hidden="true"></div>
+      <div class="film-frame">
+        <video
+          id="introVideo"
+          src="./assets/intro.mp4"
+          poster="./assets/intro-poster.jpg"
+          playsinline
+          preload="metadata"
+        ></video>
+      </div>
+      <div class="film-grain" aria-hidden="true"></div>
+      <div class="film-brand">
+        <span>✦</span>
+        <span>
+          <small>THE MOMENTS BEFORE THE STARS</small>
+          <strong>有些画面，是专程为你留下的</strong>
+        </span>
+      </div>
+      <button class="film-skip" id="skipIntroButton" type="button">
+        跳过片头
+        <span>→</span>
+      </button>
+      <div class="film-launch" id="filmLaunch">
+        <p>请开启声音，收下这段只属于你的片头</p>
+        <button id="filmStartButton" type="button">
+          <span>开始</span>
+          <small>PLAY WITH SOUND</small>
+        </button>
+      </div>
+      <div class="film-progress" aria-hidden="true">
+        <span id="filmProgress"></span>
+      </div>
+      <button class="film-play-fallback" id="videoPlayButton" type="button" hidden>轻触播放片头</button>
+    </section>
+    <audio id="backgroundMusic" src="./assets/birthday-theme.wav" loop preload="auto"></audio>
+    <button class="music-toggle" id="musicButton" type="button" aria-label="播放背景音乐" hidden>
+      <span class="music-icon">♪</span>
+      <span id="musicLabel">音乐</span>
+    </button>
+    <canvas id="scene" aria-label="可交互的 3D 粒子生日蛋糕"></canvas>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="回到开场">
+        <span class="brand-mark">✦</span>
+        <span>
+          <strong>STARDUST</strong>
+          <small>MAKE A WISH</small>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <button class="icon-button" id="settingsButton" type="button" aria-label="编辑祝福">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" />
+            <path
+              d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.86 2.86-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21H9.5v-.08A1.7 1.7 0 0 0 8.4 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.86-2.86.06-.06A1.7 1.7 0 0 0 4 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H2.2V9.5h.08A1.7 1.7 0 0 0 3.8 8.4a1.7 1.7 0 0 0-.34-1.88l-.06-.06L6.26 3.6l.06.06A1.7 1.7 0 0 0 8.2 4a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1v-.1h4.1v.08A1.7 1.7 0 0 0 14.8 4a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.86 2.86-.06.06A1.7 1.7 0 0 0 19.2 8.4a1.7 1.7 0 0 0 .6 1 1.7 1.7 0 0 0 1.1.4h.1v4.1h-.08A1.7 1.7 0 0 0 19.4 15Z"
+            />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro" id="intro">
+        <p class="eyebrow">TONIGHT · LIVE TIME</p>
+        <h1 id="liveTime" aria-live="polite">00:00:00</h1>
+        <p class="intro-copy">
+          此刻的每一秒，<br />
+          都在为你亮起一座星河。
+        </p>
+        <button class="primary-button" id="startButton" type="button">
+          <span>点亮蛋糕</span>
+          <span class="button-spark">✦</span>
+        </button>
+        <p class="date-line" id="dateLine">正在同步此刻</p>
+      </section>
+
+      <section class="cake-stage" id="cakeStage" aria-hidden="true">
+        <div class="stage-title">
+          <span class="stage-rule"></span>
+          <span>星河落满皇冠 · 零点烛光亮起</span>
+          <span class="stage-rule"></span>
+        </div>
+        <button class="wish-button" id="scatterButton" type="button">
+          <span class="wish-button-icon">✦</span>
+          <span>
+            <small>TOUCH THE UNIVERSE</small>
+            点一下，散成星海
+          </span>
+        </button>
+      </section>
+
+      <section class="photo-wall" id="photoWall" aria-hidden="true">
+        <div class="photo-heading">
+          <p class="eyebrow">MEMORIES IN THE STARS</p>
+          <h2>把想留住的瞬间，<br /><em>挂进星海里。</em></h2>
+        </div>
+        <div class="photo-grid photo-sphere" id="photoGrid" aria-label="41 张照片组成的环绕照片球"></div>
+        <p class="photo-hint">按住拖动旋转 · 单击放大 · 再次点击翻面</p>
+      </section>
+    </main>
+
+    <section class="ending" id="ending" aria-hidden="true">
+      <div class="ending-shade" aria-hidden="true"></div>
+      <div class="ending-copy">
+        <p class="eyebrow">A LETTER AT THE END OF THE STARS</p>
+        <h2>写给小寿星的<br /><em>一封信</em></h2>
+        <div class="credits-mask">
+          <div class="credits-track" id="creditsTrack"></div>
+        </div>
+        <div class="ending-progress">
+          <span id="endingProgress"></span>
+        </div>
+        <div class="ending-controls">
+          <button id="creditsToggleButton" type="button">
+            <span>Ⅱ</span>
+            暂停
+          </button>
+          <button id="endingSkipButton" type="button">跳过片尾</button>
+        </div>
+        <p class="ending-interaction-hint">滚动滚轮手动阅读 · 单击画面暂停或继续</p>
+      </div>
+      <div class="ending-cake-note">
+        <small>THE CAKE IS STILL HERE</small>
+        <span>烛光与星星，都在你身边</span>
+      </div>
+      <button class="ending-back" id="endingBackButton" type="button" aria-label="返回照片球">
+        ← 返回照片
+      </button>
+    </section>
+
+    <div class="photo-focus" id="photoFocus" aria-hidden="true">
+      <button class="focus-close" id="focusCloseButton" type="button" aria-label="关闭照片">×</button>
+      <div class="focus-perspective">
+        <button class="focus-card" id="focusCard" type="button" aria-label="放大照片，再次点击翻面">
+          <span class="focus-flipper">
+            <span class="focus-front">
+              <img id="focusImage" alt="" draggable="false" />
+              <span class="focus-front-caption">
+                <small id="focusIndex"></small>
+                <strong id="focusCaption"></strong>
+              </span>
+            </span>
+            <span class="focus-back">
+              <span class="focus-seal">WISH</span>
+              <span class="focus-wish" id="focusWish"></span>
+              <span class="focus-caption-memory" id="focusCaptionMemory"></span>
+              <span class="focus-recipient" id="focusRecipient"></span>
+            </span>
+          </span>
+        </button>
+      </div>
+      <p class="focus-hint" id="focusHint">再次点击照片，翻到背面</p>
+    </div>
+
+    <section class="dock" id="dock" aria-label="场景控制">
+      <button class="dock-button replay-button" id="replayButton" type="button">
+        <span class="play-icon">▶</span>
+        重播
+      </button>
+      <span class="dock-divider"></span>
+      <div class="theme-picker" aria-label="选择主题色">
+        <button class="swatch active" data-theme-choice="rose" type="button" aria-label="玫瑰粉"></button>
+        <button class="swatch" data-theme-choice="gold" type="button" aria-label="流金"></button>
+        <button class="swatch" data-theme-choice="blue" type="button" aria-label="星海蓝"></button>
+        <button class="swatch" data-theme-choice="champagne" type="button" aria-label="香槟金"></button>
+      </div>
+      <span class="dock-divider"></span>
+      <button class="dock-button" id="toggleButton" type="button">
+        <span>✦</span>
+        <span id="toggleLabel">撒成星海</span>
+      </button>
+      <button class="dock-button" id="pureButton" type="button">
+        <span>◌</span>
+        纯净
+      </button>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <dialog class="settings-dialog" id="settingsDialog">
+      <form method="dialog" class="settings-card" id="settingsForm">
+        <div class="settings-head">
+          <div>
+            <p class="eyebrow">MAKE IT YOURS</p>
+            <h2>写一封星海来信</h2>
+          </div>
+          <button class="dialog-close" value="cancel" type="submit" aria-label="关闭">×</button>
+        </div>
+
+        <label>
+          <span>送给谁</span>
+          <input id="recipientInput" name="recipient" maxlength="24" placeholder="给最特别的你" />
+        </label>
+
+        <div class="settings-note">
+          <span>✦</span>
+          照片只在当前浏览器本地显示，不会上传到服务器。
+        </div>
+
+        <div class="settings-actions">
+          <button class="secondary-button" id="resetButton" type="button">恢复示例</button>
+          <button class="primary-button compact" value="default" type="submit">保存祝福</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script defer src="./bundle.js?v=20261213-10"></script>
+  </body>
+</html>
