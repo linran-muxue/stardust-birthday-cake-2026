@@ -39,6 +39,6 @@ python -m http.server 8765 --bind 127.0.0.1
 - `app.js`：可读源码。
 - `assets/album/`：最终采用的 41 张照片。
 - `assets/orbit/`：照片球使用的 41 张轻量缩略图。
-- `assets/intro.mp4`：网页启动时播放的片头视频。
-- `assets/birthday-theme.wav`：原创轻暖背景音乐。
+- `assets/intro-h264.mp4`：网页启动时播放的 H.264 原声片头视频。
+- `assets/birthday-theme.m4a`：原创轻暖背景音乐。
 - `vendor/three.module.js`：Three.js 运行库。
