@@ -301,6 +301,12 @@ body.film-running {
   transform: translateY(-2px) scale(1.02);
 }
 
+.film-launch button:disabled {
+  cursor: wait;
+  opacity: 0.72;
+  transform: none;
+}
+
 .film-launch button span {
   font-family: var(--serif);
   font-size: 18px;
@@ -312,6 +318,17 @@ body.film-running {
   color: rgba(255, 244, 230, 0.52);
   font-size: 7px;
   letter-spacing: 0.18em;
+}
+
+.film-load-status {
+  margin-top: 12px;
+  color: rgba(255, 244, 232, 0.46);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+
+.film-load-status[hidden] {
+  display: none;
 }
 
 .film-play-fallback {

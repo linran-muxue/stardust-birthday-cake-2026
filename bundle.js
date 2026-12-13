@@ -20176,6 +20176,7 @@ void main() {
   var filmIntro = $("#filmIntro");
   var introVideo = $("#introVideo");
   var filmLaunch = $("#filmLaunch");
+  var filmLoadStatus = $("#filmLoadStatus");
   var filmProgress = $("#filmProgress");
   var skipIntroButton = $("#skipIntroButton");
   var filmStartButton = $("#filmStartButton");
@@ -20415,14 +20416,26 @@ void main() {
   async function playFilmIntro() {
     document.body.classList.add("film-running");
     introVideo.muted = false;
+    introVideo.volume = 0.92;
     videoPlayButton.hidden = true;
-    filmIntro.classList.add("is-started");
-    filmLaunch.classList.add("is-hidden");
+    filmStartButton.disabled = true;
+    filmStartButton.querySelector("span").textContent = "\u51C6\u5907\u4E2D";
+    filmLoadStatus.hidden = false;
+    filmLoadStatus.textContent = "\u6B63\u5728\u8F7D\u5165\u7247\u5934\u2026";
     try {
       await introVideo.play();
+      filmIntro.classList.add("is-started");
     } catch {
-      videoPlayButton.hidden = false;
+      filmStartButton.disabled = false;
+      filmStartButton.querySelector("span").textContent = "\u91CD\u8BD5";
+      filmLoadStatus.textContent = "\u8F7D\u5165\u5931\u8D25\uFF0C\u8BF7\u518D\u6B21\u70B9\u51FB\u5F00\u59CB";
     }
+  }
+  function markFilmPlaying() {
+    filmIntro.classList.add("is-started");
+    filmLaunch.classList.add("is-hidden");
+    filmLoadStatus.hidden = true;
+    filmStartButton.disabled = false;
   }
   function setMusicUI(playing) {
     musicButton.classList.toggle("is-playing", playing);
@@ -21202,9 +21215,13 @@ void main() {
   introVideo.addEventListener("ended", finishFilmIntro);
   introVideo.addEventListener("playing", () => {
     videoPlayButton.hidden = true;
+    markFilmPlaying();
   });
   introVideo.addEventListener("error", () => {
-    videoPlayButton.hidden = false;
+    filmStartButton.disabled = false;
+    filmStartButton.querySelector("span").textContent = "\u91CD\u8BD5";
+    filmLoadStatus.hidden = false;
+    filmLoadStatus.textContent = "\u7247\u5934\u8F7D\u5165\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u540E\u91CD\u8BD5";
   });
   musicButton.addEventListener("click", () => {
     if (backgroundMusic.paused) startBackgroundMusic();

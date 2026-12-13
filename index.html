@@ -23,7 +23,7 @@
           src="./assets/intro-h264.mp4"
           poster="./assets/intro-poster.jpg"
           playsinline
-          preload="metadata"
+          preload="auto"
         ></video>
       </div>
       <div class="film-grain" aria-hidden="true"></div>
@@ -44,6 +44,7 @@
           <span>开始</span>
           <small>PLAY WITH SOUND</small>
         </button>
+        <span class="film-load-status" id="filmLoadStatus" hidden>正在载入片头…</span>
       </div>
       <div class="film-progress" aria-hidden="true">
         <span id="filmProgress"></span>
@@ -225,6 +226,6 @@
       </form>
     </dialog>
 
-    <script defer src="./bundle.js?v=20261213-10"></script>
+    <script defer src="./bundle.js?v=20261213-11"></script>
   </body>
 </html>

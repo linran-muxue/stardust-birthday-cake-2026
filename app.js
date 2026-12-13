@@ -153,6 +153,7 @@ const $$ = (selector) => [...document.querySelectorAll(selector)];
 const filmIntro = $("#filmIntro");
 const introVideo = $("#introVideo");
 const filmLaunch = $("#filmLaunch");
+const filmLoadStatus = $("#filmLoadStatus");
 const filmProgress = $("#filmProgress");
 const skipIntroButton = $("#skipIntroButton");
 const filmStartButton = $("#filmStartButton");
@@ -495,14 +496,27 @@ function finishFilmIntro() {
 async function playFilmIntro() {
   document.body.classList.add("film-running");
   introVideo.muted = false;
+  introVideo.volume = 0.92;
   videoPlayButton.hidden = true;
-  filmIntro.classList.add("is-started");
-  filmLaunch.classList.add("is-hidden");
+  filmStartButton.disabled = true;
+  filmStartButton.querySelector("span").textContent = "准备中";
+  filmLoadStatus.hidden = false;
+  filmLoadStatus.textContent = "正在载入片头…";
   try {
     await introVideo.play();
+    filmIntro.classList.add("is-started");
   } catch {
-    videoPlayButton.hidden = false;
+    filmStartButton.disabled = false;
+    filmStartButton.querySelector("span").textContent = "重试";
+    filmLoadStatus.textContent = "载入失败，请再次点击开始";
   }
+}
+
+function markFilmPlaying() {
+  filmIntro.classList.add("is-started");
+  filmLaunch.classList.add("is-hidden");
+  filmLoadStatus.hidden = true;
+  filmStartButton.disabled = false;
 }
 
 function setMusicUI(playing) {
@@ -1417,9 +1431,13 @@ introVideo.addEventListener("timeupdate", updateFilmProgress);
 introVideo.addEventListener("ended", finishFilmIntro);
 introVideo.addEventListener("playing", () => {
   videoPlayButton.hidden = true;
+  markFilmPlaying();
 });
 introVideo.addEventListener("error", () => {
-  videoPlayButton.hidden = false;
+  filmStartButton.disabled = false;
+  filmStartButton.querySelector("span").textContent = "重试";
+  filmLoadStatus.hidden = false;
+  filmLoadStatus.textContent = "片头载入失败，请检查网络后重试";
 });
 musicButton.addEventListener("click", () => {
   if (backgroundMusic.paused) startBackgroundMusic();
